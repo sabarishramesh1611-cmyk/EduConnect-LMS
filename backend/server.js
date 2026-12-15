@@ -9,6 +9,7 @@ const enrollmentRoutes = require("./routes/enrollmentRoutes");
 const assignmentRoutes = require("./routes/assignmentRoutes");
 const submissionRoutes = require("./routes/submissionRoutes");
 const lessonRoutes = require("./routes/lessonRoutes");
+const adminRoutes = require("./routes/adminRoutes");
 
 const app = express();
 
@@ -23,7 +24,7 @@ app.use("/api/enrollments", enrollmentRoutes);
 app.use("/api/assignments", assignmentRoutes);
 app.use("/api/submissions", submissionRoutes);
 app.use("/api/lessons", lessonRoutes);
-
+app.use("/api/admin", adminRoutes);
 // Home Route
 app.get("/", (req, res) => {
     res.send("EduConnect LMS Backend is Running!");

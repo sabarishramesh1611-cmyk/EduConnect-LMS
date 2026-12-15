@@ -4,8 +4,15 @@ const router = express.Router();
 const {
     createCourse,
     getCourses,
-    getCourseById
+    getCourseById,
+    updateCourse,
+    deleteCourse
 } = require("../controllers/courseController");
+
+const {
+    authenticateUser,
+    authorizeRoles
+} = require("../middleware/authMiddleware");
 
 // Create a new course
 router.post("/", createCourse);
@@ -15,5 +22,11 @@ router.get("/", getCourses);
 
 // Get single course
 router.get("/:id", getCourseById);
+
+// Admin: Update course
+router.put("/:id", authenticateUser, authorizeRoles("admin"), updateCourse);
+
+// Admin: Delete course
+router.delete("/:id", authenticateUser, authorizeRoles("admin"), deleteCourse);
 
 module.exports = router;

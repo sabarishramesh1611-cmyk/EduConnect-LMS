@@ -1,8 +1,10 @@
 import { useState } from "react";
 import axios from "axios";
 import "./App.css";
+
 import Dashboard from "./Dashboard";
 import InstructorDashboard from "./InstructorDashboard";
+import AdminDashboard from "./AdminDashboard";
 
 function App() {
   const [email, setEmail] = useState("");
@@ -48,6 +50,11 @@ function App() {
   const handleSignup = async (e) => {
     e.preventDefault();
 
+    if (selectedRole === "admin") {
+      alert("Admin registration is not allowed.");
+      return;
+    }
+
     if (password !== confirmPassword) {
       alert("Passwords do not match!");
       return;
@@ -80,6 +87,10 @@ function App() {
     const loggedInUser = JSON.parse(
       localStorage.getItem("user") || "null"
     );
+
+    if (loggedInUser?.role === "admin") {
+      return <AdminDashboard />;
+    }
 
     if (loggedInUser?.role === "instructor") {
       return <InstructorDashboard />;
@@ -127,12 +138,24 @@ function App() {
             <small>Teach and guide</small>
           </button>
 
+          {!isSignup && (
+            <button
+              type="button"
+              className={`role-option ${selectedRole === "admin" ? "active" : ""}`}
+              onClick={() => setSelectedRole("admin")}
+            >
+              <span className="role-icon">🛡️</span>
+              <span>Admin</span>
+              <small>Manage platform</small>
+            </button>
+          )}
+
         </div>
 
         <h3 className="login-heading">
           {isSignup
             ? `${selectedRole === "student" ? "Student" : "Instructor"} Registration`
-            : `${selectedRole === "student" ? "Student" : "Instructor"} Login`}
+            : `${selectedRole.charAt(0).toUpperCase() + selectedRole.slice(1)} Login`}
         </h3>
 
         <form onSubmit={isSignup ? handleSignup : handleLogin}>
@@ -197,21 +220,25 @@ function App() {
 
         </form>
 
-        <p className="signup-text">
-          {isSignup
-            ? "Already have an account?"
-            : "Don't have an account?"}
+        {selectedRole !== "admin" && (
+          <p className="signup-text">
+            {isSignup
+              ? "Already have an account?"
+              : "Don't have an account?"}
 
-          <a
-            href="#"
-            onClick={(e) => {
-              e.preventDefault();
-              setIsSignup(!isSignup);
-            }}
-          >
-            {isSignup ? " Login" : " Sign Up"}
-          </a>
-        </p>
+            <a
+              href="#"
+              onClick={(e) => {
+                e.preventDefault();
+                setIsSignup(!isSignup);
+                setPassword("");
+                setConfirmPassword("");
+              }}
+            >
+              {isSignup ? " Login" : " Sign Up"}
+            </a>
+          </p>
+        )}
 
       </div>
     </div>
