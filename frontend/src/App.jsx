@@ -7,12 +7,15 @@ import InstructorDashboard from "./InstructorDashboard";
 function App() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  const [selectedRole, setSelectedRole] = useState("student");
+  const [isSignup, setIsSignup] = useState(false);
 
   const [isLoggedIn, setIsLoggedIn] = useState(
     !!localStorage.getItem("token")
   );
-
-  const user = JSON.parse(localStorage.getItem("user") || "null");
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -20,31 +23,59 @@ function App() {
     try {
       const response = await axios.post(
         "http://localhost:5000/api/auth/login",
-        {
-          email: email,
-          password: password,
-        }
+        { email, password }
       );
+
+      const loggedInUser = response.data.user;
+
+      if (loggedInUser.role !== selectedRole) {
+        alert("Please select the correct account type.");
+        return;
+      }
 
       localStorage.setItem("token", response.data.token);
-
-      localStorage.setItem(
-        "user",
-        JSON.stringify(response.data.user)
-      );
+      localStorage.setItem("user", JSON.stringify(loggedInUser));
 
       setIsLoggedIn(true);
 
-      alert("Login Successful! Welcome " + response.data.user.name);
+      alert("Login Successful! Welcome " + loggedInUser.name);
 
     } catch (error) {
-      alert(
-        error.response?.data?.message || "Login failed. Please try again."
-      );
+      alert(error.response?.data?.message || "Login failed.");
     }
   };
 
-  // Role Based Dashboard
+  const handleSignup = async (e) => {
+    e.preventDefault();
+
+    if (password !== confirmPassword) {
+      alert("Passwords do not match!");
+      return;
+    }
+
+    try {
+      const response = await axios.post(
+        "http://localhost:5000/api/auth/register",
+        {
+          name,
+          email,
+          password,
+          role: selectedRole
+        }
+      );
+
+      alert(response.data.message || "Registration Successful!");
+
+      setIsSignup(false);
+      setPassword("");
+      setConfirmPassword("");
+      setName("");
+
+    } catch (error) {
+      alert(error.response?.data?.message || "Registration failed.");
+    }
+  };
+
   if (isLoggedIn) {
     const loggedInUser = JSON.parse(
       localStorage.getItem("user") || "null"
@@ -59,18 +90,65 @@ function App() {
 
   return (
     <div className="login-container">
-
       <div className="login-card">
 
         <div className="logo">
           <h1>Edu<span>Connect</span></h1>
-          <p>Learn. Grow. Achieve.</p>
+          <p>LEARNING PLATFORM</p>
         </div>
 
-        <h2>Welcome Back!</h2>
-        <p className="subtitle">Login to continue your learning journey.</p>
+        <h2>{isSignup ? "Create Account" : "Welcome Back!"}</h2>
 
-        <form onSubmit={handleLogin}>
+        <p className="subtitle">
+          {isSignup
+            ? "Join EduConnect and start your journey."
+            : "Select your account type to continue."}
+        </p>
+
+        <div className="role-selection">
+
+          <button
+            type="button"
+            className={`role-option ${selectedRole === "student" ? "active" : ""}`}
+            onClick={() => setSelectedRole("student")}
+          >
+            <span className="role-icon">🎓</span>
+            <span>Student</span>
+            <small>Learn and grow</small>
+          </button>
+
+          <button
+            type="button"
+            className={`role-option ${selectedRole === "instructor" ? "active" : ""}`}
+            onClick={() => setSelectedRole("instructor")}
+          >
+            <span className="role-icon">👨‍🏫</span>
+            <span>Instructor</span>
+            <small>Teach and guide</small>
+          </button>
+
+        </div>
+
+        <h3 className="login-heading">
+          {isSignup
+            ? `${selectedRole === "student" ? "Student" : "Instructor"} Registration`
+            : `${selectedRole === "student" ? "Student" : "Instructor"} Login`}
+        </h3>
+
+        <form onSubmit={isSignup ? handleSignup : handleLogin}>
+
+          {isSignup && (
+            <div className="input-group">
+              <label>Full Name</label>
+              <input
+                type="text"
+                placeholder="Enter your full name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+            </div>
+          )}
 
           <div className="input-group">
             <label>Email Address</label>
@@ -94,22 +172,48 @@ function App() {
             />
           </div>
 
-          <div className="forgot-password">
-            <a href="#">Forgot Password?</a>
-          </div>
+          {isSignup && (
+            <div className="input-group">
+              <label>Confirm Password</label>
+              <input
+                type="password"
+                placeholder="Confirm your password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                required
+              />
+            </div>
+          )}
+
+          {!isSignup && (
+            <div className="forgot-password">
+              <a href="#">Forgot Password?</a>
+            </div>
+          )}
 
           <button type="submit" className="login-btn">
-            Login
+            {isSignup ? "Create Account" : `Login as ${selectedRole}`}
           </button>
 
         </form>
 
         <p className="signup-text">
-          Don't have an account? <a href="#">Sign Up</a>
+          {isSignup
+            ? "Already have an account?"
+            : "Don't have an account?"}
+
+          <a
+            href="#"
+            onClick={(e) => {
+              e.preventDefault();
+              setIsSignup(!isSignup);
+            }}
+          >
+            {isSignup ? " Login" : " Sign Up"}
+          </a>
         </p>
 
       </div>
-
     </div>
   );
 }
