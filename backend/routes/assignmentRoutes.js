@@ -6,8 +6,25 @@ const {
     getAssignments
 } = require("../controllers/assignmentController");
 
-router.post("/", createAssignment);
+const {
+    authenticateUser,
+    authorizeRoles
+} = require("../middleware/authMiddleware");
 
-router.get("/", getAssignments);
+// Only instructors can create assignments
+router.post(
+    "/",
+    authenticateUser,
+    authorizeRoles("instructor"),
+    createAssignment
+);
+
+// Students, instructors and admins can view assignments
+router.get(
+    "/",
+    authenticateUser,
+    authorizeRoles("student", "instructor", "admin"),
+    getAssignments
+);
 
 module.exports = router;

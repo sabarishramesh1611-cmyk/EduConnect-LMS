@@ -14,6 +14,7 @@ function Dashboard() {
 
     const [loading, setLoading] = useState(false);
     const [assignmentLoading, setAssignmentLoading] = useState(false);
+    const [enrollingCourseId, setEnrollingCourseId] = useState(null);
 
     const [answerText, setAnswerText] = useState("");
     const [selectedAssignment, setSelectedAssignment] = useState("");
@@ -107,48 +108,64 @@ function Dashboard() {
         }
     };
 
-    // ENROLL COURSE
+    // ENROLL COURSE - JWT AUTHENTICATION
     const handleEnroll = async (courseId) => {
         try {
-            if (!user?.id) {
+            if (!user?.id || !token) {
                 alert("Please login again");
                 return;
             }
 
+            setEnrollingCourseId(courseId);
+
             const response = await axios.post(
                 "http://localhost:5000/api/enrollments",
                 {
-                    studentId: user.id,
                     courseId: courseId
-                }
+                },
+                authHeaders
             );
 
             alert(response.data.message);
+
             await fetchMyCourses();
 
         } catch (error) {
+            console.error(
+                "Enrollment error:",
+                error.response?.data || error
+            );
+
             alert(
                 error.response?.data?.message ||
                 "Enrollment failed"
             );
+        } finally {
+            setEnrollingCourseId(null);
         }
     };
 
-    // FETCH MY COURSES
+    // FETCH MY COURSES - JWT AUTHENTICATION
     const fetchMyCourses = async () => {
         try {
             const studentId = user?.id;
 
-            if (!studentId) return;
+            if (!studentId || !token) {
+                return;
+            }
 
             const response = await axios.get(
-                `http://localhost:5000/api/enrollments/${studentId}`
+                `http://localhost:5000/api/enrollments/${studentId}`,
+                authHeaders
             );
 
             setMyCourses(response.data.enrollments || []);
 
         } catch (error) {
-            console.error("My courses fetching failed:", error);
+            console.error(
+                "My courses fetching failed:",
+                error.response?.data || error
+            );
         }
     };
 
@@ -210,20 +227,40 @@ function Dashboard() {
         }
     };
 
-    // FETCH ASSIGNMENTS
+    // FETCH ASSIGNMENTS - JWT AUTHENTICATION
     const fetchAssignments = async () => {
         try {
+            if (!token) {
+                setAssignments([]);
+                console.error("Assignment fetching failed: Login token not found");
+                return;
+            }
+
             setAssignmentLoading(true);
 
             const response = await axios.get(
-                "http://localhost:5000/api/assignments"
+                "http://localhost:5000/api/assignments",
+                authHeaders
             );
 
-            setAssignments(response.data.assignments || []);
+            const assignmentData = Array.isArray(response.data)
+                ? response.data
+                : response.data.assignments || [];
+
+            setAssignments(assignmentData);
 
         } catch (error) {
-            console.error("Assignment fetching failed:", error);
-            alert("Unable to load assignments");
+            console.error(
+                "Assignment fetching failed:",
+                error.response?.data || error
+            );
+
+            setAssignments([]);
+
+            alert(
+                error.response?.data?.message ||
+                "Unable to load assignments. Please login again."
+            );
         } finally {
             setAssignmentLoading(false);
         }
@@ -232,6 +269,11 @@ function Dashboard() {
     // ENROLLED COURSE IDS
     const enrolledCourseIds = myCourses.map(
         (enrollment) => String(enrollment.course?._id)
+    );
+
+    // AVAILABLE COURSES FILTER
+    const availableCourses = courses.filter(
+        (course) => !enrolledCourseIds.includes(String(course._id))
     );
 
     // FILTER ASSIGNMENTS
@@ -434,7 +476,6 @@ function Dashboard() {
         <div className="student-layout">
 
             {/* SIDEBAR */}
-
             <aside className="student-sidebar">
 
                 <div className="sidebar-brand">
@@ -447,7 +488,6 @@ function Dashboard() {
                 </div>
 
                 <div className="sidebar-user">
-
                     <div className="user-avatar">
                         {user?.name?.charAt(0)?.toUpperCase() || "S"}
                     </div>
@@ -456,7 +496,6 @@ function Dashboard() {
                         <h3>{user?.name || "Student"}</h3>
                         <p>Student Account</p>
                     </div>
-
                 </div>
 
                 <div className="sidebar-menu-title">
@@ -464,7 +503,6 @@ function Dashboard() {
                 </div>
 
                 <nav className="sidebar-nav">
-
                     {navigationItems.map((item) => (
                         <button
                             key={item.id}
@@ -480,11 +518,9 @@ function Dashboard() {
                             <span>{item.label}</span>
                         </button>
                     ))}
-
                 </nav>
 
                 <div className="sidebar-bottom">
-
                     <button
                         className="sidebar-logout"
                         onClick={handleLogout}
@@ -492,17 +528,14 @@ function Dashboard() {
                         <span>↪</span>
                         Logout
                     </button>
-
                 </div>
 
             </aside>
 
             {/* MAIN CONTENT */}
-
             <main className="student-main">
 
                 <header className="student-topbar">
-
                     <div>
                         <h2>
                             {navigationItems.find(
@@ -514,7 +547,6 @@ function Dashboard() {
                     </div>
 
                     <div className="topbar-profile">
-
                         <div className="topbar-avatar">
                             {user?.name?.charAt(0)?.toUpperCase() || "S"}
                         </div>
@@ -523,21 +555,16 @@ function Dashboard() {
                             <h4>{user?.name || "Student"}</h4>
                             <span>Student</span>
                         </div>
-
                     </div>
-
                 </header>
 
                 <div className="student-content">
 
                     {/* DASHBOARD */}
-
                     {activeTab === "dashboard" && (
-
                         <div className="courses-section">
 
                             <div className="welcome-panel">
-
                                 <div>
                                     <span className="welcome-tag">
                                         STUDENT DASHBOARD
@@ -556,7 +583,6 @@ function Dashboard() {
                                 <div className="welcome-illustration">
                                     🎓
                                 </div>
-
                             </div>
 
                             <h2>Learning Overview</h2>
@@ -590,7 +616,6 @@ function Dashboard() {
                             </div>
 
                             <div className="dashboard-card overall-progress-card">
-
                                 <h3>Overall Learning Progress</h3>
 
                                 <h2>{overallProgress}%</h2>
@@ -608,7 +633,6 @@ function Dashboard() {
                                     Keep learning! Every lesson brings you
                                     closer to your goals.
                                 </p>
-
                             </div>
 
                             <h2>Quick Access</h2>
@@ -617,12 +641,10 @@ function Dashboard() {
 
                                 <div className="dashboard-card">
                                     <h3>Explore Courses</h3>
-
                                     <p>
                                         Discover new courses and develop
                                         your skills.
                                     </p>
-
                                     <button onClick={() => changeTab("courses")}>
                                         Explore Courses →
                                     </button>
@@ -630,12 +652,10 @@ function Dashboard() {
 
                                 <div className="dashboard-card">
                                     <h3>My Learning</h3>
-
                                     <p>
                                         Continue learning from your enrolled
                                         courses.
                                     </p>
-
                                     <button onClick={() => changeTab("mycourses")}>
                                         My Courses →
                                     </button>
@@ -643,12 +663,10 @@ function Dashboard() {
 
                                 <div className="dashboard-card">
                                     <h3>Assignments</h3>
-
                                     <p>
                                         Complete and submit your course
                                         assignments.
                                     </p>
-
                                     <button onClick={() => changeTab("assignments")}>
                                         View Assignments →
                                     </button>
@@ -656,47 +674,42 @@ function Dashboard() {
 
                                 <div className="dashboard-card">
                                     <h3>My Submissions</h3>
-
                                     <p>
                                         Check your assignment submissions
                                         and marks.
                                     </p>
-
                                     <button onClick={() => changeTab("submissions")}>
                                         View Submissions →
                                     </button>
                                 </div>
 
                             </div>
-
                         </div>
-
                     )}
 
                     {/* AVAILABLE COURSES */}
-
                     {activeTab === "courses" && (
-
                         <div className="courses-section">
 
                             <h2>Explore Available Courses</h2>
-
                             <p>Choose a course and start learning today.</p>
 
                             {loading && <p>Loading courses...</p>}
 
-                            {!loading && courses.length === 0 && (
-                                <p>No courses available.</p>
+                            {!loading && availableCourses.length === 0 && (
+                                <p>
+                                    No available courses. You may already be
+                                    enrolled in all courses.
+                                </p>
                             )}
 
                             <div className="dashboard-cards">
 
-                                {courses.map((course) => (
+                                {availableCourses.map((course) => (
                                     <div
                                         className="dashboard-card"
                                         key={course._id}
                                     >
-
                                         <span className="course-label">
                                             {course.category}
                                         </span>
@@ -708,26 +721,22 @@ function Dashboard() {
                                         <p>Price: Rs. {course.price}</p>
 
                                         <button
-                                            onClick={() =>
-                                                handleEnroll(course._id)
-                                            }
+                                            onClick={() => handleEnroll(course._id)}
+                                            disabled={enrollingCourseId === course._id}
                                         >
-                                            Enroll Now →
+                                            {enrollingCourseId === course._id
+                                                ? "Enrolling..."
+                                                : "Enroll Now →"}
                                         </button>
-
                                     </div>
                                 ))}
 
                             </div>
-
                         </div>
-
                     )}
 
                     {/* MY COURSES */}
-
                     {activeTab === "mycourses" && (
-
                         <div className="courses-section">
 
                             <h2>My Enrolled Courses</h2>
@@ -745,7 +754,6 @@ function Dashboard() {
                                         className="dashboard-card"
                                         key={enrollment._id}
                                     >
-
                                         <span className="course-label">
                                             MY LEARNING
                                         </span>
@@ -778,20 +786,15 @@ function Dashboard() {
                                         >
                                             View Lessons →
                                         </button>
-
                                     </div>
                                 ))}
 
                             </div>
-
                         </div>
-
                     )}
 
                     {/* MY PROGRESS */}
-
                     {activeTab === "progress" && (
-
                         <div className="courses-section">
 
                             <h2>My Learning Progress</h2>
@@ -807,7 +810,6 @@ function Dashboard() {
                                         className="dashboard-card"
                                         key={enrollment._id}
                                     >
-
                                         <h3>{enrollment.course?.title}</h3>
 
                                         <h2>{enrollment.progress}%</h2>
@@ -830,26 +832,22 @@ function Dashboard() {
                                         >
                                             Continue Learning →
                                         </button>
-
                                     </div>
                                 ))}
 
                             </div>
-
                         </div>
-
                     )}
 
                     {/* LESSONS */}
-
                     {activeTab === "lessons" && (
-
                         <div className="courses-section">
 
                             <button
+                                className="back-button"
                                 onClick={() => changeTab("mycourses")}
                             >
-                                ← Back to My Courses
+                                <span>←</span> Back to My Courses
                             </button>
 
                             <h2>
@@ -869,13 +867,11 @@ function Dashboard() {
                                         className="dashboard-card"
                                         key={lesson._id}
                                     >
-
                                         <span className="course-label">
                                             LESSON {lesson.order}
                                         </span>
 
                                         <h3>{lesson.title}</h3>
-
                                         <p>{lesson.description}</p>
 
                                         {lesson.completed ? (
@@ -896,20 +892,15 @@ function Dashboard() {
                                                     : "Complete Lesson"}
                                             </button>
                                         )}
-
                                     </div>
                                 ))}
 
                             </div>
-
                         </div>
-
                     )}
 
                     {/* ASSIGNMENTS */}
-
                     {activeTab === "assignments" && (
-
                         <div className="courses-section">
 
                             <h2>My Course Assignments</h2>
@@ -941,7 +932,6 @@ function Dashboard() {
                                             className="dashboard-card"
                                             key={assignment._id}
                                         >
-
                                             <span className="course-label">
                                                 ASSIGNMENT
                                             </span>
@@ -990,20 +980,15 @@ function Dashboard() {
                                             >
                                                 Submit Assignment →
                                             </button>
-
                                         </div>
                                     ))}
 
                             </div>
-
                         </div>
-
                     )}
 
                     {/* SUBMISSIONS */}
-
                     {activeTab === "submissions" && (
-
                         <div className="courses-section">
 
                             <h2>My Submitted Assignments</h2>
@@ -1021,7 +1006,6 @@ function Dashboard() {
                                         className="dashboard-card"
                                         key={submission._id}
                                     >
-
                                         <span className="course-label">
                                             SUBMISSION
                                         </span>
@@ -1040,26 +1024,18 @@ function Dashboard() {
                                         </p>
 
                                         <p>Answer: {submission.answerText}</p>
-
                                         <p>Status: {submission.status}</p>
 
-                                        <h2>
-                                            Marks: {submission.marks}
-                                        </h2>
-
+                                        <h2>Marks: {submission.marks}</h2>
                                     </div>
                                 ))}
 
                             </div>
-
                         </div>
-
                     )}
 
                     {/* ACHIEVEMENTS */}
-
                     {activeTab === "achievements" && (
-
                         <div className="courses-section">
 
                             <div className="welcome-panel">
@@ -1079,7 +1055,6 @@ function Dashboard() {
                                 <div className="welcome-illustration">
                                     🏅
                                 </div>
-
                             </div>
 
                             <div className="dashboard-card">
@@ -1110,13 +1085,11 @@ function Dashboard() {
                                 {achievementLoading && (
                                     <p>Refreshing achievement data...</p>
                                 )}
-
                             </div>
 
                             <div className="dashboard-cards">
 
                                 {achievements.map((achievement, index) => (
-
                                     <div
                                         className="dashboard-card"
                                         key={index}
@@ -1124,13 +1097,11 @@ function Dashboard() {
                                             opacity: achievement.unlocked ? 1 : 0.55
                                         }}
                                     >
-
                                         <span className="stat-icon">
                                             {achievement.icon}
                                         </span>
 
                                         <h3>{achievement.title}</h3>
-
                                         <p>{achievement.description}</p>
 
                                         {achievement.unlocked ? (
@@ -1138,15 +1109,11 @@ function Dashboard() {
                                         ) : (
                                             <p>🔒 Locked</p>
                                         )}
-
                                     </div>
-
                                 ))}
 
                             </div>
-
                         </div>
-
                     )}
 
                 </div>

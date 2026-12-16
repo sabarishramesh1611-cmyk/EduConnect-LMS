@@ -1,27 +1,60 @@
+const mongoose = require("mongoose");
 const Course = require("../models/Course");
+const User = require("../models/User");
 const Enrollment = require("../models/Enrollment");
 const Assignment = require("../models/Assignment");
 const Lesson = require("../models/Lesson");
 
-// Create Course
+// Create Course - Admin only
 const createCourse = async (req, res) => {
     try {
         const {
             title,
             description,
             instructor,
+            instructorId,
             category,
             duration,
             price
         } = req.body;
 
+        if (!title || !description || !instructor || !instructorId || !category || !duration) {
+            return res.status(400).json({
+                message: "Please fill all required fields"
+            });
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(instructorId)) {
+            return res.status(400).json({
+                message: "Invalid instructor ID"
+            });
+        }
+
+        const instructorUser = await User.findOne({
+            _id: instructorId,
+            role: "instructor"
+        });
+
+        if (!instructorUser) {
+            return res.status(404).json({
+                message: "Instructor not found"
+            });
+        }
+
+        if (price !== undefined && (!Number.isFinite(Number(price)) || Number(price) < 0)) {
+            return res.status(400).json({
+                message: "Invalid course price"
+            });
+        }
+
         const course = await Course.create({
-            title,
-            description,
-            instructor,
-            category,
-            duration,
-            price
+            title: title.trim(),
+            description: description.trim(),
+            instructor: instructor.trim(),
+            instructorId,
+            category: category.trim(),
+            duration: duration.trim(),
+            price: price === undefined ? 0 : Number(price)
         });
 
         res.status(201).json({
@@ -31,7 +64,7 @@ const createCourse = async (req, res) => {
 
     } catch (error) {
         res.status(500).json({
-            message: error.message
+            message: "Unable to create course"
         });
     }
 };
@@ -41,13 +74,11 @@ const getCourses = async (req, res) => {
     try {
         const courses = await Course.find();
 
-        res.status(200).json({
-            courses
-        });
+        res.status(200).json({ courses });
 
     } catch (error) {
         res.status(500).json({
-            message: error.message
+            message: "Unable to fetch courses"
         });
     }
 };
@@ -55,7 +86,15 @@ const getCourses = async (req, res) => {
 // Get Single Course
 const getCourseById = async (req, res) => {
     try {
-        const course = await Course.findById(req.params.id);
+        const { id } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                message: "Invalid course ID"
+            });
+        }
+
+        const course = await Course.findById(id);
 
         if (!course) {
             return res.status(404).json({
@@ -63,21 +102,25 @@ const getCourseById = async (req, res) => {
             });
         }
 
-        res.status(200).json({
-            course
-        });
+        res.status(200).json({ course });
 
     } catch (error) {
         res.status(500).json({
-            message: error.message
+            message: "Unable to fetch course"
         });
     }
 };
 
-// ADMIN: Update Course
+// Update Course - Admin only
 const updateCourse = async (req, res) => {
     try {
         const { id } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                message: "Invalid course ID"
+            });
+        }
 
         const {
             title,
@@ -94,21 +137,24 @@ const updateCourse = async (req, res) => {
             });
         }
 
-        if (price !== undefined && Number(price) < 0) {
+        if (
+            price !== undefined &&
+            (!Number.isFinite(Number(price)) || Number(price) < 0)
+        ) {
             return res.status(400).json({
-                message: "Price cannot be negative"
+                message: "Invalid course price"
             });
         }
 
         const course = await Course.findByIdAndUpdate(
             id,
             {
-                title,
+                title: title.trim(),
                 description,
-                instructor,
-                category,
-                duration,
-                price
+                instructor: instructor.trim(),
+                category: category.trim(),
+                duration: duration.trim(),
+                price: price === undefined ? 0 : Number(price)
             },
             {
                 new: true,
@@ -129,15 +175,21 @@ const updateCourse = async (req, res) => {
 
     } catch (error) {
         res.status(500).json({
-            message: error.message
+            message: "Unable to update course"
         });
     }
 };
 
-// ADMIN: Delete Course
+// Delete Course - Admin only
 const deleteCourse = async (req, res) => {
     try {
         const { id } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                message: "Invalid course ID"
+            });
+        }
 
         const course = await Course.findById(id);
 
@@ -147,7 +199,6 @@ const deleteCourse = async (req, res) => {
             });
         }
 
-        // Check related records before deletion
         const [hasEnrollments, hasAssignments, hasLessons] =
             await Promise.all([
                 Enrollment.exists({ course: id }),
@@ -169,7 +220,7 @@ const deleteCourse = async (req, res) => {
 
     } catch (error) {
         res.status(500).json({
-            message: error.message
+            message: "Unable to delete course"
         });
     }
 };

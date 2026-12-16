@@ -7,10 +7,33 @@ const {
     updateProgress
 } = require("../controllers/enrollmentController");
 
-router.post("/", enrollCourse);
+const {
+    authenticateUser,
+    authorizeRoles
+} = require("../middleware/authMiddleware");
 
-router.get("/:studentId", getMyCourses);
+// Student: Enroll in course
+router.post(
+    "/",
+    authenticateUser,
+    authorizeRoles("student"),
+    enrollCourse
+);
 
-router.put("/progress/:enrollmentId", updateProgress);
+// Student: Get own enrolled courses
+router.get(
+    "/:studentId",
+    authenticateUser,
+    authorizeRoles("student"),
+    getMyCourses
+);
+
+// Student: Update own course progress
+router.put(
+    "/progress/:enrollmentId",
+    authenticateUser,
+    authorizeRoles("student"),
+    updateProgress
+);
 
 module.exports = router;

@@ -1,14 +1,27 @@
+const mongoose = require("mongoose");
 const Lesson = require("../models/Lesson");
 const LessonProgress = require("../models/LessonProgress");
 const Enrollment = require("../models/Enrollment");
+const Course = require("../models/Course");
 
-// Get Lessons of a Course
-// Create a Lesson
+// Create Lesson - Instructor only
 const createLesson = async (req, res) => {
     try {
         const { title, description, courseId, order } = req.body;
 
-        const course = await require("../models/Course").findById(courseId);
+        if (!title || !description || !courseId) {
+            return res.status(400).json({
+                message: "Title, description and courseId are required"
+            });
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(courseId)) {
+            return res.status(400).json({
+                message: "Invalid course ID"
+            });
+        }
+
+        const course = await Course.findById(courseId);
 
         if (!course) {
             return res.status(404).json({
@@ -16,7 +29,6 @@ const createLesson = async (req, res) => {
             });
         }
 
-        // Only the assigned instructor can add lessons
         if (String(course.instructorId) !== String(req.user.id)) {
             return res.status(403).json({
                 message: "You are not authorized to add lessons to this course"
@@ -24,8 +36,8 @@ const createLesson = async (req, res) => {
         }
 
         const lesson = await Lesson.create({
-            title,
-            description,
+            title: title.trim(),
+            description: description.trim(),
             course: courseId,
             order
         });
@@ -37,16 +49,41 @@ const createLesson = async (req, res) => {
 
     } catch (error) {
         res.status(500).json({
-            message: "Unable to create lesson",
-            error: error.message
+            message: "Unable to create lesson"
         });
     }
 };
-// Get Lessons of a Course
+
+// Get Course Lessons - Enrolled Students only
 const getCourseLessons = async (req, res) => {
     try {
         const { courseId } = req.params;
         const studentId = req.user.id;
+
+        if (!mongoose.Types.ObjectId.isValid(courseId)) {
+            return res.status(400).json({
+                message: "Invalid course ID"
+            });
+        }
+
+        const course = await Course.findById(courseId);
+
+        if (!course) {
+            return res.status(404).json({
+                message: "Course not found"
+            });
+        }
+
+        const enrollment = await Enrollment.findOne({
+            student: studentId,
+            course: courseId
+        });
+
+        if (!enrollment) {
+            return res.status(403).json({
+                message: "Please enroll in this course first"
+            });
+        }
 
         const lessons = await Lesson.find({ course: courseId })
             .sort({ order: 1 });
@@ -73,16 +110,22 @@ const getCourseLessons = async (req, res) => {
 
     } catch (error) {
         res.status(500).json({
-            message: "Unable to fetch lessons",
-            error: error.message
+            message: "Unable to fetch lessons"
         });
     }
 };
-// Complete a Lesson
+
+// Complete Lesson - Enrolled Students only
 const completeLesson = async (req, res) => {
     try {
         const { lessonId } = req.params;
         const studentId = req.user.id;
+
+        if (!mongoose.Types.ObjectId.isValid(lessonId)) {
+            return res.status(400).json({
+                message: "Invalid lesson ID"
+            });
+        }
 
         const lesson = await Lesson.findById(lessonId);
 
@@ -149,16 +192,11 @@ const completeLesson = async (req, res) => {
 
     } catch (error) {
         res.status(500).json({
-            message: "Unable to complete lesson",
-            error: error.message
+            message: "Unable to complete lesson"
         });
     }
 };
 
-module.exports = {
-    getCourseLessons,
-    completeLesson
-};
 module.exports = {
     createLesson,
     getCourseLessons,

@@ -14,8 +14,8 @@ const {
     authorizeRoles
 } = require("../middleware/authMiddleware");
 
-// Create a new course
-router.post("/", createCourse);
+// Admin: Create a new course
+router.post("/", authenticateUser, authorizeRoles("admin"), createCourse);
 
 // Get all courses
 router.get("/", getCourses);
