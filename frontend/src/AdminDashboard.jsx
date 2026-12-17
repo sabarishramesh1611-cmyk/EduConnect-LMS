@@ -926,7 +926,7 @@ function AdminDashboard() {
                 >
 
                     <div
-                        className="user-modal"
+                        className={`user-modal ${editingCourse ? "course-edit-modal" : ""}`}
                         onClick={(e) => e.stopPropagation()}
                     >
 
@@ -951,11 +951,14 @@ function AdminDashboard() {
                             <>
                                 <h2>Edit Course</h2>
 
-                                <form onSubmit={handleUpdateCourse}>
+                                <form
+                                    className="course-edit-form"
+                                    onSubmit={handleUpdateCourse}
+                                >
 
-                                    <div className="modal-user-info">
+                                    <div className="course-edit-fields">
 
-                                        <div>
+                                        <div className="course-form-group">
                                             <label>Course Name</label>
                                             <input
                                                 type="text"
@@ -966,7 +969,7 @@ function AdminDashboard() {
                                             />
                                         </div>
 
-                                        <div>
+                                        <div className="course-form-group">
                                             <label>Description</label>
                                             <textarea
                                                 name="description"
@@ -976,69 +979,75 @@ function AdminDashboard() {
                                             />
                                         </div>
 
-                                        <div>
-                                            <label>Instructor</label>
-                                            <input
-                                                type="text"
-                                                name="instructor"
-                                                value={courseForm.instructor}
-                                                onChange={handleCourseChange}
-                                                required
-                                            />
+                                        <div className="course-form-row">
+                                            <div className="course-form-group">
+                                                <label>Instructor</label>
+                                                <input
+                                                    type="text"
+                                                    name="instructor"
+                                                    value={courseForm.instructor}
+                                                    onChange={handleCourseChange}
+                                                    required
+                                                />
+                                            </div>
+
+                                            <div className="course-form-group">
+                                                <label>Category</label>
+                                                <input
+                                                    type="text"
+                                                    name="category"
+                                                    value={courseForm.category}
+                                                    onChange={handleCourseChange}
+                                                    required
+                                                />
+                                            </div>
                                         </div>
 
-                                        <div>
-                                            <label>Category</label>
-                                            <input
-                                                type="text"
-                                                name="category"
-                                                value={courseForm.category}
-                                                onChange={handleCourseChange}
-                                                required
-                                            />
-                                        </div>
+                                        <div className="course-form-row">
+                                            <div className="course-form-group">
+                                                <label>Duration</label>
+                                                <input
+                                                    type="text"
+                                                    name="duration"
+                                                    value={courseForm.duration}
+                                                    onChange={handleCourseChange}
+                                                    required
+                                                />
+                                            </div>
 
-                                        <div>
-                                            <label>Duration</label>
-                                            <input
-                                                type="text"
-                                                name="duration"
-                                                value={courseForm.duration}
-                                                onChange={handleCourseChange}
-                                                required
-                                            />
-                                        </div>
-
-                                        <div>
-                                            <label>Price (₹)</label>
-                                            <input
-                                                type="number"
-                                                name="price"
-                                                value={courseForm.price}
-                                                onChange={handleCourseChange}
-                                                min="0"
-                                                required
-                                            />
+                                            <div className="course-form-group">
+                                                <label>Price (₹)</label>
+                                                <input
+                                                    type="number"
+                                                    name="price"
+                                                    value={courseForm.price}
+                                                    onChange={handleCourseChange}
+                                                    min="0"
+                                                    required
+                                                />
+                                            </div>
                                         </div>
 
                                     </div>
 
-                                    <button
-                                        type="submit"
-                                        className="modal-done-btn"
-                                        disabled={courseSaving}
-                                    >
-                                        {courseSaving ? "Saving..." : "Save Course"}
-                                    </button>
+                                    <div className="course-modal-actions">
+                                        <button
+                                            type="button"
+                                            className="course-cancel-btn"
+                                            onClick={() => setEditingCourse(false)}
+                                            disabled={courseSaving}
+                                        >
+                                            Cancel
+                                        </button>
 
-                                    <button
-                                        type="button"
-                                        className="modal-done-btn"
-                                        onClick={() => setEditingCourse(false)}
-                                        disabled={courseSaving}
-                                    >
-                                        Cancel
-                                    </button>
+                                        <button
+                                            type="submit"
+                                            className="course-save-btn"
+                                            disabled={courseSaving}
+                                        >
+                                            {courseSaving ? "Saving..." : "Save Course"}
+                                        </button>
+                                    </div>
 
                                 </form>
                             </>
