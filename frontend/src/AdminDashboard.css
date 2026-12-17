@@ -269,26 +269,53 @@ body {
     flex: 1;
     min-width: 220px;
     padding: 13px 16px;
-    border: 1px solid #cbd5e1;
+    border: 1.5px solid #cbd5e1;
     border-radius: 10px;
+    background-color: #ffffff;
+    color: #0f172a;
+    color-scheme: light;
     outline: none;
-    font-size: 13px;
-    transition: 0.3s;
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .admin-user-controls input:focus {
     border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
 }
 
 .admin-user-controls select {
-    min-width: 150px;
+    min-width: 170px;
     padding: 13px 16px;
-    border: 1px solid #cbd5e1;
+    border: 1.5px solid #cbd5e1;
     border-radius: 10px;
-    background: white;
+    background-color: #ffffff;
+    color: #0f172a;
+    color-scheme: light;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
     cursor: pointer;
     outline: none;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.admin-user-controls select:hover {
+    border-color: #94a3b8;
+}
+
+.admin-user-controls select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.admin-user-controls select option {
+    background-color: #ffffff;
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 500;
 }
 
 /* ==============================
@@ -668,6 +695,17 @@ body {
 }
 
 @media (max-width: 600px) {
+    .admin-user-controls {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .admin-user-controls input,
+    .admin-user-controls select {
+        width: 100%;
+        min-width: 0;
+    }
+
     .user-modal-overlay {
         padding: 12px;
     }
