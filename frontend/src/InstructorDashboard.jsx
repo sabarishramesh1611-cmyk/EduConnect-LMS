@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import "./Dashboard.css";
+import { API_URL } from "./config";
 
 function InstructorDashboard() {
     const [submissions, setSubmissions] = useState([]);
@@ -33,7 +34,7 @@ function InstructorDashboard() {
             setLoading(true);
 
             const response = await axios.get(
-                "http://localhost:5000/api/submissions/instructor/all",
+                `${API_URL}/api/submissions/instructor/all`,
                 authHeaders
             );
 
@@ -56,7 +57,7 @@ function InstructorDashboard() {
             setCoursesLoading(true);
 
             const response = await axios.get(
-                "http://localhost:5000/api/courses",
+                `${API_URL}/api/courses`,
                 authHeaders
             );
 
@@ -120,7 +121,7 @@ function InstructorDashboard() {
             setLessonLoading(true);
 
             const response = await axios.post(
-                "http://localhost:5000/api/lessons",
+                `${API_URL}/api/lessons`,
                 {
                     title: lessonTitle.trim(),
                     description: lessonDescription.trim(),
@@ -169,7 +170,7 @@ function InstructorDashboard() {
 
         try {
             const response = await axios.put(
-                `http://localhost:5000/api/submissions/grade/${submissionId}`,
+                `${API_URL}/api/submissions/grade/${submissionId}`,
                 { marks: numericMarks },
                 authHeaders
             );

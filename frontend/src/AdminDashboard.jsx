@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import "./AdminDashboard.css";
+import { API_URL } from "./config";
 
 function AdminDashboard() {
     const [users, setUsers] = useState([]);
@@ -61,13 +62,13 @@ function AdminDashboard() {
 
             const [usersResponse, coursesResponse, statsResponse] =
                 await Promise.all([
-                    axios.get("http://localhost:5000/api/admin/users", {
+                    axios.get(`${API_URL}/api/admin/users`, {
                         headers
                     }),
-                    axios.get("http://localhost:5000/api/courses", {
+                    axios.get(`${API_URL}/api/courses`, {
                         headers
                     }),
-                    axios.get("http://localhost:5000/api/admin/stats", {
+                    axios.get(`${API_URL}/api/admin/stats`, {
                         headers
                     })
                 ]);
@@ -168,7 +169,7 @@ function AdminDashboard() {
             setSaving(true);
 
             const response = await axios.put(
-                `http://localhost:5000/api/admin/users/${selectedUser._id}`,
+                `${API_URL}/api/admin/users/${selectedUser._id}`,
                 {
                     name: editForm.name.trim(),
                     email: editForm.email.trim(),
@@ -195,7 +196,7 @@ function AdminDashboard() {
             setEditingUser(false);
 
             const statsResponse = await axios.get(
-                "http://localhost:5000/api/admin/stats",
+                `${API_URL}/api/admin/stats`,
                 { headers }
             );
 
@@ -231,7 +232,7 @@ function AdminDashboard() {
             setDeleting(true);
 
             const response = await axios.delete(
-                `http://localhost:5000/api/admin/users/${selectedUser._id}`,
+                `${API_URL}/api/admin/users/${selectedUser._id}`,
                 { headers }
             );
 
@@ -309,7 +310,7 @@ function AdminDashboard() {
             setCourseSaving(true);
 
             const response = await axios.put(
-                `http://localhost:5000/api/courses/${selectedCourse._id}`,
+                `${API_URL}/api/courses/${selectedCourse._id}`,
                 {
                     title: courseForm.title.trim(),
                     description: courseForm.description.trim(),
@@ -335,7 +336,7 @@ function AdminDashboard() {
             setEditingCourse(false);
 
             const statsResponse = await axios.get(
-                "http://localhost:5000/api/admin/stats",
+                `${API_URL}/api/admin/stats`,
                 { headers }
             );
 
@@ -369,7 +370,7 @@ function AdminDashboard() {
             setDeletingCourse(true);
 
             const response = await axios.delete(
-                `http://localhost:5000/api/courses/${selectedCourse._id}`,
+                `${API_URL}/api/courses/${selectedCourse._id}`,
                 { headers }
             );
 

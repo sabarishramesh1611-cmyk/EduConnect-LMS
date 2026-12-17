@@ -1,6 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
 import "./App.css";
+import { API_URL } from "./config";
 
 import Dashboard from "./Dashboard";
 import InstructorDashboard from "./InstructorDashboard";
@@ -24,7 +25,7 @@ function App() {
 
     try {
       const response = await axios.post(
-        "http://localhost:5000/api/auth/login",
+        `${API_URL}/api/auth/login`,
         { email, password }
       );
 
@@ -62,7 +63,7 @@ function App() {
 
     try {
       const response = await axios.post(
-        "http://localhost:5000/api/auth/register",
+        `${API_URL}/api/auth/register`,
         {
           name,
           email,

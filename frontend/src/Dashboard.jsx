@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import "./Dashboard.css";
+import { API_URL } from "./config";
 
 function Dashboard() {
     const user = JSON.parse(localStorage.getItem("user") || "null");
@@ -63,7 +64,7 @@ function Dashboard() {
                 const responses = await Promise.all(
                     myCourses.map((enrollment) =>
                         axios.get(
-                            `http://localhost:5000/api/lessons/course/${enrollment.course._id}`,
+                            `${API_URL}/api/lessons/course/${enrollment.course._id}`,
                             authHeaders
                         )
                     )
@@ -91,7 +92,7 @@ function Dashboard() {
             setLoading(true);
 
             const response = await axios.get(
-                "http://localhost:5000/api/courses"
+                `${API_URL}/api/courses`
             );
 
             setCourses(
@@ -119,7 +120,7 @@ function Dashboard() {
             setEnrollingCourseId(courseId);
 
             const response = await axios.post(
-                "http://localhost:5000/api/enrollments",
+                `${API_URL}/api/enrollments`,
                 {
                     courseId: courseId
                 },
@@ -155,7 +156,7 @@ function Dashboard() {
             }
 
             const response = await axios.get(
-                `http://localhost:5000/api/enrollments/${studentId}`,
+                `${API_URL}/api/enrollments/${studentId}`,
                 authHeaders
             );
 
@@ -178,7 +179,7 @@ function Dashboard() {
             setActiveTab("lessons");
 
             const response = await axios.get(
-                `http://localhost:5000/api/lessons/course/${course._id}`,
+                `${API_URL}/api/lessons/course/${course._id}`,
                 authHeaders
             );
 
@@ -202,7 +203,7 @@ function Dashboard() {
             setCompletingLessonId(lessonId);
 
             const response = await axios.put(
-                `http://localhost:5000/api/lessons/complete/${lessonId}`,
+                `${API_URL}/api/lessons/complete/${lessonId}`,
                 {},
                 authHeaders
             );
@@ -239,7 +240,7 @@ function Dashboard() {
             setAssignmentLoading(true);
 
             const response = await axios.get(
-                "http://localhost:5000/api/assignments",
+                `${API_URL}/api/assignments`,
                 authHeaders
             );
 
@@ -291,7 +292,7 @@ function Dashboard() {
             if (!studentId || !token) return;
 
             const response = await axios.get(
-                `http://localhost:5000/api/submissions/${studentId}`,
+                `${API_URL}/api/submissions/${studentId}`,
                 authHeaders
             );
 
@@ -410,7 +411,7 @@ function Dashboard() {
             }
 
             const response = await axios.post(
-                "http://localhost:5000/api/submissions",
+                `${API_URL}/api/submissions`,
                 {
                     assignmentId: assignmentId,
                     answerText: answerText
